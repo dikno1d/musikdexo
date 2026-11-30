@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: synapsemusic
+    runtime: python
+    buildCommand: "./build.sh"
+    # gunicorn.conf.py (repo root) carries worker/thread/timeout tuning via
+    # WEB_CONCURRENCY / WEB_THREADS / WEB_TIMEOUT env vars below.
+    startCommand: "gunicorn app:app"
+    plan: free
+    # Playback is 100% client-side (official YouTube IFrame player), so any
+    # instance count works — the server only serves metadata + user data.
+    numInstances: 1
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.11
+      - key: RENDER
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      # Atlas user-profile store. Set via Render dashboard (never commit the
+      # real value): mongodb+srv://<db_username>:<db_password>@hakbud.2p6sefa.mongodb.net/?appName=hakbud
+      # When unset, the app falls back to local files (ephemeral on Render).
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: musicfr
+      # Horizontal scale: shared Redis for fleet-wide rate limits.
+      # Unset = per-process local limits.
+      - key: REDIS_URL
+        sync: false
+      # Shared code for the ESP32 bridge. Set the same value in the Render
+      # dashboard and in esp32/synapse_esp32.ino. Never commit the real value.
+      # When unset, the ESP32 page shows a "server has no DEVICE_KEY" hint.
+      - key: DEVICE_KEY
+        sync: false
+      # Optional: overrides the base URL embedded in MP3 stream links.
+      # Render sets RENDER_EXTERNAL_URL automatically, so this is only needed
+      # for a custom domain or a proxy in front of Render.
+      # - key: PUBLIC_BASE_URL
+      #   value: https://synapsemusic.onrender.com
+      # Web playback is metadata-only; the optional ESP32 bridge transcodes
+      # one track at a time on /api/stream/<id>.mp3.
+      # Gunicorn sizing (see gunicorn.conf.py). Free tier: 2x8. Paid
+      # 1c-2g for real load: WEB_CONCURRENCY=3, WEB_THREADS=16.
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: WEB_THREADS
+        value: "8"
+      - key: WEB_TIMEOUT
+        value: "120"

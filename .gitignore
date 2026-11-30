@@ -1,6 +1,42 @@
-node_modules/
-dist/
-release/
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+.env
 *.log
+
+# Build output (web-only Flask app, no bundler)
+dist/
+out/
+
+# Runtime audio cache (recreated on demand by app.py)
+cache/
+
+# Large Windows-only binaries (never deployed to Render Linux)
+resources/bin/
+
+# User data / secrets — NEVER commit real accounts or listening history
+users/
+templates/accounts.json
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/*.lock
+*.sqlite3
+# YouTube session cookies (live auth tokens) — NEVER commit
+*youtube_cookies*
+*cookies.txt
+
+# ESP32 local Wi-Fi password / device code (copy secrets.example.h)
+esp32/secrets.h
+
+# OS
 .DS_Store
-*-player-script.js
+Thumbs.db
+
+# Local reference material (other projects, logs, node_modules) — never commit
+refrence/

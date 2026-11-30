@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#070707" />
+<title>Synapse Music — Sign in</title>
+<link rel="icon" href="/favicon.ico?v=3" type="image/png" />
+<link rel="apple-touch-icon" href="/m/apple-touch-icon.png" />
+<meta name="description" content="Sign in to Synapse Music — your mixes, liked songs, playlists and Rewind, everywhere you go." />
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #070707;
+  --panel: #101010;
+  --field: #171717;
+  --border: #2a2a2a;
+  --text: #ffffff;
+  --muted: #9a9a9a;
+  --accent: #ff2634;
+  --accent-2: #ff6a4d;
+  --ease: cubic-bezier(.2, .6, .2, 1);
+}
+
+html, body { min-height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  overflow-x: hidden;
+}
+
+/* Animated ambient background */
+.bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.bg::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 60% at 12% 8%, rgba(179,0,23,.20), transparent 62%),
+    radial-gradient(50% 50% at 92% 92%, rgba(255,38,52,.11), transparent 65%);
+}
+.bg .orb {
+  position: absolute; border-radius: 50%; filter: blur(90px); opacity: .32;
+  animation: float 16s ease-in-out infinite alternate;
+}
+.bg .o1 { width: 420px; height: 420px; background: #b30017; top: -140px; left: -120px; }
+.bg .o2 { width: 360px; height: 360px; background: #5c0a2a; bottom: -150px; right: -100px; animation-delay: -7s; }
+@keyframes float {
+  from { transform: translate3d(0,0,0) scale(1); }
+  to   { transform: translate3d(50px, 40px, 0) scale(1.15); }
+}
+
+.shell {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: 1.05fr 1fr;
+  width: min(980px, 100%);
+  min-height: 580px;
+  background: var(--panel);
+  border: 1px solid #242424;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 36px 100px rgba(0,0,0,.7), 0 0 70px rgba(179,0,23,.12);
+  animation: rise .55s var(--ease) both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+
+/* ---- Left hero ---- */
+.hero {
+  position: relative; overflow: hidden;
+  padding: 48px 42px;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 18px;
+  background: linear-gradient(145deg, #b30017 0%, #6a0012 38%, #210a12 74%, #0e0e0e 100%);
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; opacity: .14;
+  background-image:
+    linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(circle at 30% 20%, #000, transparent 70%);
+  mask-image: radial-gradient(circle at 30% 20%, #000, transparent 70%);
+}
+.hero::after {
+  content: ""; position: absolute; width: 420px; height: 420px; right: -180px; top: -160px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.18), transparent 65%);
+  pointer-events: none;
+}
+.hero > * { position: relative; z-index: 1; }
+.hero-mark {
+  width: 84px; height: 84px; object-fit: contain;
+  filter: drop-shadow(0 12px 26px rgba(0,0,0,.45));
+  animation: pop .7s var(--ease) both;
+}
+@keyframes pop { from { opacity: 0; transform: scale(.7) rotate(-8deg); } to { opacity: 1; transform: none; } }
+.tag {
+  font-size: 10.5px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,255,255,.62);
+}
+.hero h1 {
+  font-size: clamp(34px, 5vw, 52px); line-height: 1.02; font-weight: 900;
+  letter-spacing: -1.6px;
+}
+.hero h1 span { color: #ffd0d4; }
+.hero p { color: rgba(255,255,255,.78); font-size: 14.5px; line-height: 1.65; max-width: 330px; }
+.hero ul { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.hero li { display: flex; align-items: center; gap: 12px; font-size: 13.5px; color: rgba(255,255,255,.88); }
+.hero li i {
+  font-style: normal; width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.16);
+  font-size: 13px;
+}
+.hero-foot {
+  margin-top: auto; padding-top: 22px; font-size: 11.5px;
+  color: rgba(255,255,255,.5); letter-spacing: .3px;
+}
+
+/* ---- Right form panel ---- */
+.panel { padding: 46px 44px; display: flex; align-items: center; justify-content: center; min-width: 0; }
+.panel > div { width: 100%; }
+.panel-head { text-align: center; margin-bottom: 26px; }
+.panel-mark { width: 54px; height: 54px; object-fit: contain; margin: 0 auto 10px; }
+.logo { font-size: 21px; font-weight: 800; letter-spacing: -.2px; }
+.sub { color: var(--muted); font-size: 13.5px; margin-top: 6px; }
+
+label.lbl {
+  display: block; font-size: 11px; font-weight: 800; letter-spacing: 1.1px;
+  color: #8d8d8d; text-transform: uppercase; margin: 0 0 8px;
+}
+.field { position: relative; margin-bottom: 16px; }
+.field input {
+  width: 100%; padding: 14px 46px 14px 16px;
+  background: var(--field); border: 1px solid var(--border); border-radius: 12px;
+  color: var(--text); font-size: 14.5px; outline: none;
+  transition: border-color .18s, box-shadow .18s, background .18s;
+}
+.field input::placeholder { color: #626262; }
+.field input:focus {
+  border-color: var(--accent); background: #1b1416;
+  box-shadow: 0 0 0 4px rgba(255,38,52,.13);
+}
+.eye {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  background: none; border: 0; color: #8c8c8c; cursor: pointer;
+  font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 8px;
+}
+.eye:hover { color: #fff; background: #262626; }
+
+.row { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 20px; font-size: 13px; color: var(--muted); }
+.remember { display: flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
+.remember input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+button.primary {
+  width: 100%; padding: 14px; border: 0; border-radius: 12px;
+  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  color: #fff; font-weight: 800; font-size: 15px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  box-shadow: 0 10px 26px rgba(255,38,52,.26);
+  transition: transform .15s, box-shadow .15s, filter .15s;
+}
+button.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(255,38,52,.34); }
+button.primary:active:not(:disabled) { transform: translateY(0) scale(.99); }
+button.primary:disabled { opacity: .6; cursor: wait; }
+
+.spinner {
+  width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.35);
+  border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: none;
+}
+button.primary.loading .spinner { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.switch { margin-top: 20px; text-align: center; font-size: 13.5px; color: var(--muted); }
+.switch a { color: #ff5c69; cursor: pointer; text-decoration: none; font-weight: 700; }
+.switch a:hover { text-decoration: underline; }
+#error, #createError {
+  color: #ff8080; font-size: 13px; text-align: center; margin-top: 12px; min-height: 18px;
+}
+#ok { color: #4cd964; font-size: 13px; text-align: center; margin-top: 12px; min-height: 18px; }
+.hidden { display: none !important; }
+.hint { font-size: 11.5px; color: #666; text-align: center; margin-top: 16px; line-height: 1.55; }
+
+@media (max-width: 780px) {
+  body { padding: 16px; }
+  .shell { grid-template-columns: 1fr; min-height: 0; border-radius: 22px; }
+  .hero { padding: 28px 26px; gap: 10px; }
+  .hero-mark { width: 62px; height: 62px; }
+  .hero h1 { font-size: 30px; }
+  .hero p, .hero ul, .hero-foot { display: none; }
+  .panel { padding: 30px 24px 34px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span></div>
+
+<main class="shell">
+  <section class="hero">
+    <img class="hero-mark" src="/m/logo-mark.png?v=3" alt="Synapse Music" />
+    <div class="tag">Your sound. Your space.</div>
+    <h1>Synapse<br><span>Music</span></h1>
+    <p>Your mixes, liked songs, playlists and Rewind — on every device, right where you left off.</p>
+    <ul>
+      <li><i>&#9654;</i> Pick up playback instantly, even in the background</li>
+      <li><i>&#9829;</i> Liked songs and playlists sync everywhere</li>
+      <li><i>&#10022;</i> Your Rewind stories, waiting for you</li>
+    </ul>
+    <div class="hero-foot">Made for the way you listen.</div>
+  </section>
+
+  <section class="panel">
+    <div id="loginBox">
+      <div class="panel-head">
+        <img class="panel-mark" src="/m/logo-mark.png?v=3" alt="" />
+        <div class="logo">Synapse Music</div>
+        <div class="sub">Welcome back — sign in to continue</div>
+      </div>
+      <form id="loginForm" method="post" action="/login" autocomplete="on">
+        <label class="lbl" for="loginUser">Username</label>
+        <div class="field">
+          <input id="loginUser" name="username" type="text" placeholder="Your username"
+                 autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"
+                 required minlength="3" maxlength="32" />
+        </div>
+        <label class="lbl" for="loginPass">Password</label>
+        <div class="field">
+          <input id="loginPass" name="password" type="password" placeholder="Your password"
+                 autocomplete="current-password" required />
+          <button type="button" class="eye" data-for="loginPass">Show</button>
+        </div>
+        <div class="row">
+          <label class="remember"><input type="checkbox" id="rememberMe" name="remember" checked /> Remember me</label>
+        </div>
+        <button class="primary" id="loginBtn" type="submit"><span class="spinner"></span><span>Sign in</span></button>
+      </form>
+      <div class="switch">Don't have an account? <a id="toCreate">Create account</a></div>
+      <div id="error" role="alert"></div>
+      <div class="hint">Stay signed in for 30 days on this browser.<br />Use the same account on every device.</div>
+    </div>
+
+    <div id="createBox" class="hidden">
+      <div class="panel-head">
+        <img class="panel-mark" src="/m/logo-mark.png?v=3" alt="" />
+        <div class="logo">Join Synapse</div>
+        <div class="sub">Create your account to get started</div>
+      </div>
+      <form id="registerForm" method="post" action="/register" autocomplete="on">
+        <label class="lbl" for="newUser">Username</label>
+        <div class="field">
+          <input id="newUser" name="username" type="text" placeholder="3–32 chars: letters, numbers, _ or -"
+                 autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"
+                 required minlength="3" maxlength="32" pattern="[A-Za-z0-9_-]{3,32}" />
+        </div>
+        <label class="lbl" for="newPass">Password</label>
+        <div class="field">
+          <input id="newPass" name="password" type="password" placeholder="Choose a password"
+                 autocomplete="new-password" required minlength="1" />
+          <button type="button" class="eye" data-for="newPass">Show</button>
+        </div>
+        <label class="lbl" for="newPass2">Confirm password</label>
+        <div class="field">
+          <input id="newPass2" name="new-password-confirm" type="password" placeholder="Re-enter password"
+                 autocomplete="new-password" required />
+        </div>
+        <button class="primary" id="registerBtn" type="submit"><span class="spinner"></span><span>Create account</span></button>
+      </form>
+      <div class="switch">Already have one? <a id="toLogin">Sign in</a></div>
+      <div id="createError" role="alert"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// If a session cookie is already alive, skip login entirely.
+fetch('/api/current-user', { credentials: 'same-origin' })
+  .then((r) => r.json())
+  .then((d) => { if (d && d.user) location.href = '/m/'; })
+  .catch(() => {});
+
+// Prefill last username (remember-me helper on top of the session cookie).
+try {
+  const last = localStorage.getItem('synapse.lastUser');
+  if (last && !$('loginUser').value) $('loginUser').value = last;
+} catch (e) {}
+
+function showCreate() {
+  $('loginBox').classList.add('hidden');
+  $('createBox').classList.remove('hidden');
+  $('error').innerText = '';
+  setTimeout(() => $('newUser').focus(), 30);
+}
+function showLogin() {
+  $('createBox').classList.add('hidden');
+  $('loginBox').classList.remove('hidden');
+  $('createError').innerText = '';
+  setTimeout(() => $('loginUser').focus(), 30);
+}
+$('toCreate').addEventListener('click', showCreate);
+$('toLogin').addEventListener('click', showLogin);
+
+// Show / hide password toggles
+document.querySelectorAll('.eye').forEach((b) => {
+  b.addEventListener('click', () => {
+    const inp = $(b.dataset.for);
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    b.textContent = show ? 'Hide' : 'Show';
+    inp.focus();
+  });
+});
+
+function setLoading(btn, on) {
+  btn.disabled = !!on;
+  btn.classList.toggle('loading', !!on);
+}
+
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();  // keep the <form> semantics for password managers, handle via fetch
+  const btn = $('loginBtn');
+  $('error').innerText = '';
+  setLoading(btn, true);
+  try {
+    const r = await fetch('/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        username: $('loginUser').value.trim(),
+        password: $('loginPass').value,
+        remember: $('rememberMe').checked,
+      }),
+    });
+    const d = await r.json();
+    if (d.success) {
+      try { localStorage.setItem('synapse.lastUser', $('loginUser').value.trim()); } catch (err) {}
+      location.href = '/m/';
+    } else {
+      $('error').innerText = d.message || 'Sign in failed';
+    }
+  } catch (err) {
+    $('error').innerText = 'Network error — try again';
+  } finally {
+    setLoading(btn, false);
+  }
+});
+
+$('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('registerBtn');
+  $('createError').innerText = '';
+  if ($('newPass').value !== $('newPass2').value) {
+    $('createError').innerText = 'Passwords do not match';
+    return;
+  }
+  setLoading(btn, true);
+  try {
+    const r = await fetch('/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        username: $('newUser').value.trim(),
+        password: $('newPass').value,
+      }),
+    });
+    const d = await r.json();
+    if (d.success) {
+      try { localStorage.setItem('synapse.lastUser', $('newUser').value.trim()); } catch (err) {}
+      location.href = '/m/';
+    } else {
+      $('createError').innerText = d.message || 'Could not create account';
+    }
+  } catch (err) {
+    $('createError').innerText = 'Network error — try again';
+  } finally {
+    setLoading(btn, false);
+  }
+});
+</script>
+
+</body>
+</html>
