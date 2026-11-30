@@ -2,6 +2,8 @@ services:
   - type: web
     name: synapsemusic
     runtime: python
+    branch: main
+    autoDeployTrigger: commit
     buildCommand: "bash build.sh"
     # gunicorn.conf.py (repo root) carries worker/thread/timeout tuning via
     # WEB_CONCURRENCY / WEB_THREADS / WEB_TIMEOUT env vars below.
